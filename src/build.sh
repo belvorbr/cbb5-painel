@@ -20,7 +20,7 @@ OUT=index.html
     | sed 's#<p class="cr-note">Datas sugeridas são ponto de partida — me diga o que mudar e eu atualizo.</p>#<p class="cr-note">Datas tracejadas são sugestões para ajustarmos.</p>#'
   cat src/shell-bottom.html
   echo '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>'
-  echo '<script src="config.js"></script>'
+  echo '<script src="config.js?v=2"></script>'
   echo '<script>'
   echo "const RT_PHOTOS={p1:'assets/p1.jpg',p2:'assets/p2.jpg',p3:'assets/p3.jpg',p4:'assets/p4.jpg',p6:'assets/p6.jpg'};"
   sed -n '351,470p' $SRC
