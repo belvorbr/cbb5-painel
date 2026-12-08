@@ -26,8 +26,10 @@ OUT=index.html
   sed -n '351,470p' $SRC
   sed -n '488,497p' $SRC
   sed -n '503,505p' $SRC
-  sed -n '526,534p' $SRC
-  sed -n '586,611p' $SRC
+  sed -n '526,533p' $SRC
+  echo "  legal:{t:'Assuntos legais',c:'#94A3B8'},"
+  sed -n '534p' $SRC
+  sed -n '586,611p' $SRC | sed 's/Object\.keys(CR_LANES)\.forEach(k=>{const L=CR_LANES\[k\];/Object.keys(CR_LANES).filter(k=>CR_ITEMS.some(i=>i[0]===k)).forEach(k=>{const L=CR_LANES[k];/'
   cat src/app.js
   echo '</script>'
 } > $OUT

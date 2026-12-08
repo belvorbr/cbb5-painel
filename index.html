@@ -272,7 +272,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--fg);min-hei
 .btn-s:hover{border-color:var(--gold);color:var(--gold);}
 .btn-s.ok{border-color:rgba(45,212,160,.5);color:#2DD4A0;}
 .btn-s.danger{border-color:rgba(244,123,123,.45);color:#F47B7B;}
-.ad-invite{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
+.ad-invite{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
 @media(max-width:620px){.ad-invite{grid-template-columns:1fr;}}
 .ad-matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
 .ad-sec{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);}
@@ -494,12 +494,13 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--fg);min-hei
       <h2>Liberar acesso por e-mail</h2>
       <p class="hint">Cadastre o e-mail de quem vai entrar e escolha o papel. Quando a pessoa criar a conta com esse e-mail, ela já entra liberada. Mande para ela o endereço deste painel.</p>
       <form id="ad-inv-form" class="ad-invite">
+        <div class="fld"><label for="inv-nome">Nome</label><input id="inv-nome" type="text" maxlength="80" placeholder="Ex.: Narciso"></div>
         <div class="fld"><label for="inv-email">E-mail</label><input id="inv-email" type="email" required></div>
         <div class="fld"><label for="inv-papel">Papel</label><select id="inv-papel"><option value="colaborador">Colaborador</option><option value="socio">Sócio</option><option value="admin">Admin</option></select></div>
         <button class="btn-pri" type="submit">Liberar</button>
       </form>
       <div class="msg" id="ad-inv-msg" hidden></div>
-      <div class="ad-table-wrap" style="margin-top:12px"><table class="ad-table"><thead><tr><th>E-mail liberado</th><th>Papel</th><th></th></tr></thead><tbody id="ad-inv-list"></tbody></table></div>
+      <div class="ad-table-wrap" style="margin-top:12px"><table class="ad-table"><thead><tr><th>Liberado (ainda sem conta)</th><th>Papel</th><th></th></tr></thead><tbody id="ad-inv-list"></tbody></table></div>
     </div>
     <div class="ad-card">
       <h2>O que cada papel vê</h2>
@@ -660,6 +661,7 @@ const CR_LANES={
   video:{t:'Vídeos',c:'#A97CF8'},
   imprensa:{t:'Imprensa & influenciadores',c:'#2DD4A0'},
   oper:{t:'Operação',c:'#F47B7B'},
+  legal:{t:'Assuntos legais',c:'#94A3B8'},
 };
 const crDay=d=>Math.round((d-CR_START)/864e5),CR_SPAN=crDay(CR_END);
 const crPct=s=>crDay(new Date(s+'T12:00'))/CR_SPAN*100;
@@ -677,7 +679,7 @@ function buildCrono(){
     if(a>0)mlines+=`<div class="cr-mline" style="left:calc(var(--lab) + (100% - var(--lab)) * ${a/100})"></div>`;
     months+=`<div class="cr-month" style="left:${a}%;width:${e-a}%">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m.getMonth()]} ${m.getFullYear()}</div>`;}
   let rows='';
-  Object.keys(CR_LANES).forEach(k=>{const L=CR_LANES[k];
+  Object.keys(CR_LANES).filter(k=>CR_ITEMS.some(i=>i[0]===k)).forEach(k=>{const L=CR_LANES[k];
     rows+=`<div class="cr-lane" style="--c:${L.c}"><span></span>${L.t}</div>`;
     CR_ITEMS.filter(i=>i[0]===k).forEach(([,n,s,e,t,note])=>{
       const a=crPct(s),date=e?`${crFmt(s)} → ${crFmt(e)}`:`${crFmt(s)} · ${crWk(s)}`;
@@ -729,12 +731,23 @@ function renderCrono(d){CR_ITEMS=d.itens||[];CR_DECISOES=d.decisoes||[];buildCro
 
 /* ===== Tarefas (compartilhadas no banco) ===== */
 function tkDias(s){const t=new Date();t.setHours(12,0,0,0);return Math.round((new Date(s+'T12:00')-t)/864e5);}
-function nomeDe(id){const p=EQUIPE.find(x=>x.id===id);return p?(p.nome||'Sem nome'):'';}
+/* Responsável: pessoa com conta (chave = id) ou e-mail liberado ainda sem conta (chave = "convite:<email>") */
+let TK_CONVITES=false;
+function chaveDe(t){return t.responsavel||(t.responsavel_convite?'convite:'+t.responsavel_convite:'');}
+function patchResp(ch){
+  if(!ch)return TK_CONVITES?{responsavel:null,responsavel_convite:null}:{responsavel:null};
+  if(ch.startsWith('convite:'))return {responsavel:null,responsavel_convite:ch.slice(8)};
+  return TK_CONVITES?{responsavel:ch,responsavel_convite:null}:{responsavel:ch};
+}
+function rotuloPessoa(p){return (p.nome||'Sem nome')+(p.situacao==='convidado'?' (ainda sem conta)':p.situacao==='pendente'?' (pendente)':'');}
+function nomeDe(ch){const p=EQUIPE.find(x=>x.chave===ch);return p?(p.nome||'Sem nome'):'';}
+function opcoesPessoas(sel){return EQUIPE.map(p=>`<option value="${esc(p.chave)}" ${sel===p.chave?'selected':''}>${esc(rotuloPessoa(p))}</option>`).join('');}
 function tkItem(t){
   const lane=CR_LANES[t.area]||{t:t.area,c:'#7B7B9A'},d=tkDias(t.prazo);
   const prazo=d<0?`<span class="due-late">atrasada ${-d} dia${d===-1?'':'s'}</span>`:d===0?`<span class="due-soon">vence hoje</span>`:d<=7?`<span class="due-soon">faltam ${d} dia${d===1?'':'s'}</span>`:`faltam ${d} dias`;
   const podeAtribuir=RANK[ME.papel]>=2;
-  const sel=podeAtribuir?`<select data-tk="${esc(t.id)}" class="${t.responsavel?'':'none'}" aria-label="Responsável por: ${esc(t.titulo)}"><option value="">Responsável…</option>${EQUIPE.map(p=>`<option value="${esc(p.id)}" ${t.responsavel===p.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('')}</select>`:`<span class="tk-m">${esc(nomeDe(t.responsavel)||'Sem responsável')}</span>`;
+  const ch=chaveDe(t);
+  const sel=podeAtribuir?`<select data-tk="${esc(t.id)}" class="${ch?'':'none'}" aria-label="Responsável por: ${esc(t.titulo)}"><option value="">Responsável…</option>${opcoesPessoas(ch)}</select>`:`<span class="tk-m">${esc(nomeDe(ch)||'Sem responsável')}</span>`;
   return `<li class="tk-item ${t.feita?'done':''}" style="--c:${lane.c}">
     <input type="checkbox" ${t.feita?'checked':''} data-tk="${esc(t.id)}" aria-label="Concluída: ${esc(t.titulo)}">
     <div><div class="tk-t">${esc(t.titulo)}</div><div class="tk-m">${esc(lane.t)} · até ${crFmt(t.prazo)} (${crWk(t.prazo)}) · ${prazo}${podeAtribuir?` · <button class="linkbtn tk-edit" data-tk-edit="${esc(t.id)}">Editar</button>`:''}</div></div>${sel}</li>`;
@@ -755,7 +768,7 @@ function tkForm(){
     <div class="tk-form-a"><button class="btn-pri" type="submit">Salvar</button><button class="btn-s" type="button" data-tkf="cancelar">Cancelar</button><button class="btn-s danger" type="button" data-tkf="excluir" hidden>Excluir tarefa</button></div>`;
   document.querySelector('.tk-head').after(f);
   f.addEventListener('submit',async e=>{e.preventDefault();
-    const dados={titulo:f.querySelector('#tkf-titulo').value.trim(),prazo:f.querySelector('#tkf-prazo').value,area:f.querySelector('#tkf-area').value,responsavel:f.querySelector('#tkf-resp').value||null,atualizado_por:ME.id};
+    const dados={titulo:f.querySelector('#tkf-titulo').value.trim(),prazo:f.querySelector('#tkf-prazo').value,area:f.querySelector('#tkf-area').value,...patchResp(f.querySelector('#tkf-resp').value),atualizado_por:ME.id};
     if(!dados.titulo||!dados.prazo)return;
     const b=f.querySelector('button[type=submit]');b.disabled=true;
     let r;
@@ -779,8 +792,7 @@ function abrirTkForm(id){
   f.querySelector('#tkf-titulo').value=t?t.titulo:'';
   f.querySelector('#tkf-prazo').value=t?t.prazo:new Date(Date.now()+7*864e5).toISOString().slice(0,10);
   f.querySelector('#tkf-area').value=t?t.area:'oper';
-  f.querySelector('#tkf-resp').innerHTML=`<option value="">Sem responsável</option>`+EQUIPE.map(p=>`<option value="${esc(p.id)}">${esc(p.nome||'Sem nome')}</option>`).join('');
-  f.querySelector('#tkf-resp').value=t&&t.responsavel?t.responsavel:'';
+  f.querySelector('#tkf-resp').innerHTML=`<option value="">Sem responsável</option>`+opcoesPessoas(t?chaveDe(t):'');
   const ex=f.querySelector('[data-tkf=excluir]');ex.hidden=!t;ex.dataset.confirmar='';ex.textContent='Excluir tarefa';
   f.querySelector('#tkf-msg').hidden=true;f.hidden=false;f.scrollIntoView({block:'nearest',behavior:'smooth'});f.querySelector('#tkf-titulo').focus();
 }
@@ -790,10 +802,11 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#tk-nova'))abrirTkForm(null);
 });
 function buildTarefas(){
-  const pass=t=>tkFiltro==='todos'||(tkFiltro==='sem'?!t.responsavel:t.responsavel===tkFiltro);
+  const bate=(t,f)=>f==='todos'||(f==='sem'?!chaveDe(t):chaveDe(t)===f);
+  const pass=t=>bate(t,tkFiltro);
   const abertas=TAREFAS.filter(t=>!t.feita),feitas=TAREFAS.filter(t=>t.feita);
-  const cnt=f=>abertas.filter(t=>f==='todos'||(f==='sem'?!t.responsavel:t.responsavel===f)).length;
-  const chips=[['todos','Todos'],[ME.id,'Minhas'],...EQUIPE.filter(p=>p.id!==ME.id).map(p=>[p.id,p.nome||'Sem nome']),['sem','Sem responsável']];
+  const cnt=f=>abertas.filter(t=>bate(t,f)).length;
+  const chips=[['todos','Todos'],[ME.id,'Minhas'],...EQUIPE.filter(p=>p.chave!==ME.id).map(p=>[p.chave,p.nome||'Sem nome']),['sem','Sem responsável']];
   document.getElementById('tk-filters').innerHTML=chips.map(([v,l])=>`<button class="tk-chip" data-f="${esc(v)}" aria-pressed="${tkFiltro===v}">${esc(l)}<b>${cnt(v)}</b></button>`).join('')+(RANK[ME.papel]>=2?`<button class="tk-chip tk-nova" id="tk-nova" type="button">+ Nova tarefa</button>`:'');
   const lista=abertas.filter(pass).sort((a,b)=>a.prazo<b.prazo?-1:1);
   const grupos=[['late','Atrasadas',t=>tkDias(t.prazo)<0],['now','Agora · próximos 7 dias',t=>{const d=tkDias(t.prazo);return d>=0&&d<=7;}],['next','Em seguida · 8 a 30 dias',t=>{const d=tkDias(t.prazo);return d>7&&d<=30;}]];
@@ -802,13 +815,14 @@ function buildTarefas(){
   const ff=feitas.filter(pass);
   if(ff.length)html+=`<details class="tk-done" style="grid-column:1/-1"><summary>Concluídas (${ff.length})</summary><ul class="tk-list">${ff.map(tkItem).join('')}</ul></details>`;
   document.getElementById('tk-groups').innerHTML=html;
-  const sem=abertas.filter(t=>!t.responsavel).length,agora=abertas.filter(t=>tkDias(t.prazo)<=7).length;
+  const sem=abertas.filter(t=>!chaveDe(t)).length,agora=abertas.filter(t=>tkDias(t.prazo)<=7).length;
   document.getElementById('tk-sub').textContent=`${agora} tarefa${agora===1?'':'s'} para os próximos 7 dias · ${sem} sem responsável · ${feitas.length} concluída${feitas.length===1?'':'s'}`;
 }
 function tkStatus(t){const el=document.querySelector('.tk-saved');if(el)el.textContent=t;}
 async function carregarTarefas(){
   const [{data:eq},{data:ts,error}]=await Promise.all([SB.rpc('equipe'),SB.from('tarefas').select('*').order('prazo')]);
-  EQUIPE=eq||[];TAREFAS=ts||[];
+  EQUIPE=(eq||[]).map(p=>({...p,chave:p.chave||p.id}));TAREFAS=ts||[];
+  TK_CONVITES=(eq||[]).some(p=>'chave' in p);
   if(error){tkStatus('Não foi possível carregar as tarefas agora.');return;}
   buildTarefas();tkStatus('Lista compartilhada: o que alguém marca aparece para toda a equipe.');
 }
@@ -818,7 +832,7 @@ async function salvarTarefa(id,patch){
   if(error){tkStatus('Não deu para salvar essa alteração. Recarregue a página e tente de novo.');carregarTarefas();}
 }
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.tk;if(!id)return;
-  if(e.target.type==='checkbox')salvarTarefa(id,{feita:e.target.checked});else salvarTarefa(id,{responsavel:e.target.value||null});});
+  if(e.target.type==='checkbox')salvarTarefa(id,{feita:e.target.checked});else salvarTarefa(id,patchResp(e.target.value));});
 document.addEventListener('click',e=>{const b=e.target.closest('.tk-chip[data-f]');if(!b)return;tkFiltro=b.dataset.f;buildTarefas();});
 
 /* ===== Abas ===== */
@@ -855,7 +869,7 @@ async function carregarAdmin(){
     return `<tr><td><b>${esc(p.nome||'Sem nome')}</b><small>${esc(p.email)}</small></td>
       <td>${eu?esc(PAPEIS[p.papel]):`<select data-ad="papel" data-id="${p.id}" aria-label="Papel de ${esc(p.nome||p.email)}">${Object.keys(PAPEIS).map(k=>`<option value="${k}" ${p.papel===k?'selected':''}>${PAPEIS[k]}</option>`).join('')}</select>`}</td>
       <td><span class="st ${p.status}">${p.status}</span></td><td><div class="ad-actions">${acoes}</div></td></tr>`;}).join('')||'<tr><td colspan="4">Nenhum usuário ainda.</td></tr>';
-  document.getElementById('ad-inv-list').innerHTML=(cs||[]).map(c=>`<tr><td>${esc(c.email)}</td><td>${esc(PAPEIS[c.papel])}</td><td><button class="btn-s danger" data-ad="desconvidar" data-email="${esc(c.email)}">Remover</button></td></tr>`).join('')||'<tr><td colspan="3"><small>Nenhum e-mail aguardando cadastro.</small></td></tr>';
+  document.getElementById('ad-inv-list').innerHTML=(cs||[]).map(c=>`<tr><td>${c.nome?`<b>${esc(c.nome)}</b><small>${esc(c.email)}</small>`:esc(c.email)}</td><td>${esc(PAPEIS[c.papel])}</td><td><button class="btn-s danger" data-ad="desconvidar" data-email="${esc(c.email)}">Remover</button></td></tr>`).join('')||'<tr><td colspan="3"><small>Nenhum e-mail aguardando cadastro.</small></td></tr>';
   document.getElementById('ad-matrix').innerHTML=(ss||[]).map(s=>`<label class="ad-sec"><b>${esc(s.titulo)}</b><select data-ad="secao" data-id="${esc(s.id)}">${['colaborador','socio','admin'].map(k=>`<option value="${k}" ${s.papel_min===k?'selected':''}>${k==='colaborador'?'Todos (a partir de Colaborador)':k==='socio'?'Sócios e Admins':'Só Admins'}</option>`).join('')}</select></label>`).join('');
 }
 document.addEventListener('click',async e=>{
@@ -875,7 +889,9 @@ document.addEventListener('change',async e=>{
 });
 document.getElementById('ad-inv-form').addEventListener('submit',async e=>{
   e.preventDefault();const email=document.getElementById('inv-email').value.trim().toLowerCase(),papel=document.getElementById('inv-papel').value;
-  const {error}=await SB.from('convites').upsert({email,papel,criado_por:ME.id});
+  const nome=document.getElementById('inv-nome').value.trim();
+  let {error}=await SB.from('convites').upsert({email,papel,nome,criado_por:ME.id});
+  if(error&&/nome/.test(error.message))({error}=await SB.from('convites').upsert({email,papel,criado_por:ME.id}));
   adMsg('ad-inv-msg',error?'Não foi possível liberar: '+error.message:`${email} liberado como ${PAPEIS[papel]}. Mande o link do painel para a pessoa criar a conta.`,error?'err':'ok');
   if(!error){e.target.reset();carregarAdmin();}
 });

@@ -11,12 +11,13 @@
       <h2>Liberar acesso por e-mail</h2>
       <p class="hint">Cadastre o e-mail de quem vai entrar e escolha o papel. Quando a pessoa criar a conta com esse e-mail, ela já entra liberada. Mande para ela o endereço deste painel.</p>
       <form id="ad-inv-form" class="ad-invite">
+        <div class="fld"><label for="inv-nome">Nome</label><input id="inv-nome" type="text" maxlength="80" placeholder="Ex.: Narciso"></div>
         <div class="fld"><label for="inv-email">E-mail</label><input id="inv-email" type="email" required></div>
         <div class="fld"><label for="inv-papel">Papel</label><select id="inv-papel"><option value="colaborador">Colaborador</option><option value="socio">Sócio</option><option value="admin">Admin</option></select></div>
         <button class="btn-pri" type="submit">Liberar</button>
       </form>
       <div class="msg" id="ad-inv-msg" hidden></div>
-      <div class="ad-table-wrap" style="margin-top:12px"><table class="ad-table"><thead><tr><th>E-mail liberado</th><th>Papel</th><th></th></tr></thead><tbody id="ad-inv-list"></tbody></table></div>
+      <div class="ad-table-wrap" style="margin-top:12px"><table class="ad-table"><thead><tr><th>Liberado (ainda sem conta)</th><th>Papel</th><th></th></tr></thead><tbody id="ad-inv-list"></tbody></table></div>
     </div>
     <div class="ad-card">
       <h2>O que cada papel vê</h2>

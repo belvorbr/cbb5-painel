@@ -43,7 +43,7 @@
 .btn-s:hover{border-color:var(--gold);color:var(--gold);}
 .btn-s.ok{border-color:rgba(45,212,160,.5);color:#2DD4A0;}
 .btn-s.danger{border-color:rgba(244,123,123,.45);color:#F47B7B;}
-.ad-invite{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
+.ad-invite{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;}
 @media(max-width:620px){.ad-invite{grid-template-columns:1fr;}}
 .ad-matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
 .ad-sec{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);}
