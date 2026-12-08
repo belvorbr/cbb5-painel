@@ -48,14 +48,64 @@ function tkItem(t){
   const sel=podeAtribuir?`<select data-tk="${esc(t.id)}" class="${t.responsavel?'':'none'}" aria-label="Responsável por: ${esc(t.titulo)}"><option value="">Responsável…</option>${EQUIPE.map(p=>`<option value="${esc(p.id)}" ${t.responsavel===p.id?'selected':''}>${esc(p.nome||'Sem nome')}</option>`).join('')}</select>`:`<span class="tk-m">${esc(nomeDe(t.responsavel)||'Sem responsável')}</span>`;
   return `<li class="tk-item ${t.feita?'done':''}" style="--c:${lane.c}">
     <input type="checkbox" ${t.feita?'checked':''} data-tk="${esc(t.id)}" aria-label="Concluída: ${esc(t.titulo)}">
-    <div><div class="tk-t">${esc(t.titulo)}</div><div class="tk-m">${esc(lane.t)} · até ${crFmt(t.prazo)} (${crWk(t.prazo)}) · ${prazo}</div></div>${sel}</li>`;
+    <div><div class="tk-t">${esc(t.titulo)}</div><div class="tk-m">${esc(lane.t)} · até ${crFmt(t.prazo)} (${crWk(t.prazo)}) · ${prazo}${podeAtribuir?` · <button class="linkbtn tk-edit" data-tk-edit="${esc(t.id)}">Editar</button>`:''}</div></div>${sel}</li>`;
 }
+/* Criar / editar / excluir tarefas (sócios e admins) */
+let tkEditando=null;
+function tkForm(){
+  let f=document.getElementById('tk-form');if(f)return f;
+  f=document.createElement('form');f.id='tk-form';f.className='tk-form';f.hidden=true;
+  f.innerHTML=`<div class="tk-form-h" id="tk-form-h">Nova tarefa</div>
+    <div class="tk-form-g">
+      <div class="fld tk-f-tit"><label for="tkf-titulo">Tarefa</label><input id="tkf-titulo" required maxlength="160" placeholder="Ex.: Fechar contrato do palco"></div>
+      <div class="fld"><label for="tkf-prazo">Prazo</label><input id="tkf-prazo" type="date" required></div>
+      <div class="fld"><label for="tkf-area">Área</label><select id="tkf-area">${Object.keys(CR_LANES).map(k=>`<option value="${k}">${esc(CR_LANES[k].t)}</option>`).join('')}</select></div>
+      <div class="fld"><label for="tkf-resp">Responsável</label><select id="tkf-resp"></select></div>
+    </div>
+    <div class="msg" id="tkf-msg" hidden></div>
+    <div class="tk-form-a"><button class="btn-pri" type="submit">Salvar</button><button class="btn-s" type="button" data-tkf="cancelar">Cancelar</button><button class="btn-s danger" type="button" data-tkf="excluir" hidden>Excluir tarefa</button></div>`;
+  document.querySelector('.tk-head').after(f);
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const dados={titulo:f.querySelector('#tkf-titulo').value.trim(),prazo:f.querySelector('#tkf-prazo').value,area:f.querySelector('#tkf-area').value,responsavel:f.querySelector('#tkf-resp').value||null,atualizado_por:ME.id};
+    if(!dados.titulo||!dados.prazo)return;
+    const b=f.querySelector('button[type=submit]');b.disabled=true;
+    let r;
+    if(tkEditando)r=await SB.from('tarefas').update(dados).eq('id',tkEditando);
+    else{const slug=dados.titulo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').slice(0,40).replace(/^-|-$/g,'');r=await SB.from('tarefas').insert({id:(slug||'tarefa')+'-'+Date.now().toString(36),...dados});}
+    b.disabled=false;
+    if(r.error){const m=f.querySelector('#tkf-msg');m.hidden=false;m.className='msg err';m.textContent='Não foi possível salvar: '+r.error.message;return;}
+    fecharTkForm();carregarTarefas();});
+  f.addEventListener('click',async e=>{const a=e.target.closest('[data-tkf]');if(!a)return;
+    if(a.dataset.tkf==='cancelar')fecharTkForm();
+    if(a.dataset.tkf==='excluir'){
+      if(a.dataset.confirmar!=='1'){a.dataset.confirmar='1';a.textContent='Clique de novo para excluir';return;}
+      const {error}=await SB.from('tarefas').delete().eq('id',tkEditando);
+      if(error){const m=f.querySelector('#tkf-msg');m.hidden=false;m.className='msg err';m.textContent='Não foi possível excluir: '+error.message;return;}
+      fecharTkForm();carregarTarefas();}});
+  return f;
+}
+function abrirTkForm(id){
+  const f=tkForm(),t=id&&TAREFAS.find(x=>x.id===id);tkEditando=t?t.id:null;
+  f.querySelector('#tk-form-h').textContent=t?'Editar tarefa':'Nova tarefa';
+  f.querySelector('#tkf-titulo').value=t?t.titulo:'';
+  f.querySelector('#tkf-prazo').value=t?t.prazo:new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  f.querySelector('#tkf-area').value=t?t.area:'oper';
+  f.querySelector('#tkf-resp').innerHTML=`<option value="">Sem responsável</option>`+EQUIPE.map(p=>`<option value="${esc(p.id)}">${esc(p.nome||'Sem nome')}</option>`).join('');
+  f.querySelector('#tkf-resp').value=t&&t.responsavel?t.responsavel:'';
+  const ex=f.querySelector('[data-tkf=excluir]');ex.hidden=!t;ex.dataset.confirmar='';ex.textContent='Excluir tarefa';
+  f.querySelector('#tkf-msg').hidden=true;f.hidden=false;f.scrollIntoView({block:'nearest',behavior:'smooth'});f.querySelector('#tkf-titulo').focus();
+}
+function fecharTkForm(){const f=document.getElementById('tk-form');if(f)f.hidden=true;tkEditando=null;}
+document.addEventListener('click',e=>{
+  const ed=e.target.closest('[data-tk-edit]');if(ed){abrirTkForm(ed.dataset.tkEdit);return;}
+  if(e.target.closest('#tk-nova'))abrirTkForm(null);
+});
 function buildTarefas(){
   const pass=t=>tkFiltro==='todos'||(tkFiltro==='sem'?!t.responsavel:t.responsavel===tkFiltro);
   const abertas=TAREFAS.filter(t=>!t.feita),feitas=TAREFAS.filter(t=>t.feita);
   const cnt=f=>abertas.filter(t=>f==='todos'||(f==='sem'?!t.responsavel:t.responsavel===f)).length;
   const chips=[['todos','Todos'],[ME.id,'Minhas'],...EQUIPE.filter(p=>p.id!==ME.id).map(p=>[p.id,p.nome||'Sem nome']),['sem','Sem responsável']];
-  document.getElementById('tk-filters').innerHTML=chips.map(([v,l])=>`<button class="tk-chip" data-f="${esc(v)}" aria-pressed="${tkFiltro===v}">${esc(l)}<b>${cnt(v)}</b></button>`).join('');
+  document.getElementById('tk-filters').innerHTML=chips.map(([v,l])=>`<button class="tk-chip" data-f="${esc(v)}" aria-pressed="${tkFiltro===v}">${esc(l)}<b>${cnt(v)}</b></button>`).join('')+(RANK[ME.papel]>=2?`<button class="tk-chip tk-nova" id="tk-nova" type="button">+ Nova tarefa</button>`:'');
   const lista=abertas.filter(pass).sort((a,b)=>a.prazo<b.prazo?-1:1);
   const grupos=[['late','Atrasadas',t=>tkDias(t.prazo)<0],['now','Agora · próximos 7 dias',t=>{const d=tkDias(t.prazo);return d>=0&&d<=7;}],['next','Em seguida · 8 a 30 dias',t=>{const d=tkDias(t.prazo);return d>7&&d<=30;}]];
   let html='';grupos.forEach(([cls,tit,f])=>{const it=lista.filter(f);if(cls==='late'&&!it.length)return;
@@ -80,7 +130,7 @@ async function salvarTarefa(id,patch){
 }
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.tk;if(!id)return;
   if(e.target.type==='checkbox')salvarTarefa(id,{feita:e.target.checked});else salvarTarefa(id,{responsavel:e.target.value||null});});
-document.addEventListener('click',e=>{const b=e.target.closest('.tk-chip');if(!b)return;tkFiltro=b.dataset.f;buildTarefas();});
+document.addEventListener('click',e=>{const b=e.target.closest('.tk-chip[data-f]');if(!b)return;tkFiltro=b.dataset.f;buildTarefas();});
 
 /* ===== Abas ===== */
 function montarAbas(){

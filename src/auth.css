@@ -53,3 +53,13 @@
 .ad-roles div{padding:10px 12px;border-radius:10px;border:1px dashed var(--border);}
 .ad-roles b{color:var(--fg);display:block;margin-bottom:2px;}
 .loading{text-align:center;color:var(--muted);font-size:13px;padding:60px 0;}
+.tk-nova{background:var(--gold-dim)!important;color:var(--gold)!important;border-color:var(--gold)!important;}
+.tk-edit{font-size:10.5px;}
+.tk-form{background:var(--surface2);border:1px solid var(--gold);border-radius:12px;padding:14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px;}
+.tk-form-h{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;}
+.tk-form-g{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;}
+@media(max-width:760px){.tk-form-g{grid-template-columns:1fr 1fr;}.tk-f-tit{grid-column:1/-1;}}
+.tk-form .fld input,.tk-form .fld select{font-size:13px;padding:8px 10px;}
+.tk-form-a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.tk-form-a .btn-pri{padding:8px 16px;font-size:13px;}
+.tk-form-a [data-tkf=excluir]{margin-left:auto;}
