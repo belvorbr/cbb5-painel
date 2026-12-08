@@ -1,0 +1,83 @@
+<div id="boot" class="loading">Carregando o painel…</div>
+
+<div id="auth" class="auth" hidden>
+  <div class="auth-card" id="auth-card">
+    <div class="header-eyebrow">Corrida Bar em Bar · 5ª Edição</div>
+
+    <div data-tela="login">
+      <h1>Entrar no painel</h1>
+      <p class="sub">Acesso restrito à equipe do CBB 5.</p>
+      <form id="f-login">
+        <div class="fld"><label for="li-email">E-mail</label><input id="li-email" type="email" autocomplete="email" required></div>
+        <div class="fld"><label for="li-senha">Senha</label><input id="li-senha" type="password" autocomplete="current-password" required></div>
+        <div class="msg" data-msg hidden></div>
+        <button class="btn-pri" type="submit">Entrar</button>
+      </form>
+      <div class="auth-alt"><button class="linkbtn" data-ir="cadastro">Pedir acesso (criar conta)</button><button class="linkbtn" data-ir="esqueci">Esqueci a senha</button></div>
+    </div>
+
+    <div data-tela="cadastro" hidden>
+      <h1>Pedir acesso</h1>
+      <p class="sub">Crie sua conta. Se o seu e-mail já foi liberado pelo administrador, você entra direto; senão, seu pedido fica aguardando aprovação.</p>
+      <form id="f-cadastro">
+        <div class="fld"><label for="ca-nome">Nome</label><input id="ca-nome" type="text" autocomplete="name" required maxlength="80"></div>
+        <div class="fld"><label for="ca-email">E-mail</label><input id="ca-email" type="email" autocomplete="email" required></div>
+        <div class="fld"><label for="ca-senha">Senha (mínimo 8 caracteres)</label><input id="ca-senha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="msg" data-msg hidden></div>
+        <button class="btn-pri" type="submit">Criar conta</button>
+      </form>
+      <div class="auth-alt"><button class="linkbtn" data-ir="login">Já tenho conta</button></div>
+    </div>
+
+    <div data-tela="esqueci" hidden>
+      <h1>Recuperar senha</h1>
+      <p class="sub">Enviamos um link para você criar uma senha nova.</p>
+      <form id="f-esqueci">
+        <div class="fld"><label for="es-email">E-mail</label><input id="es-email" type="email" autocomplete="email" required></div>
+        <div class="msg" data-msg hidden></div>
+        <button class="btn-pri" type="submit">Enviar link</button>
+      </form>
+      <div class="auth-alt"><button class="linkbtn" data-ir="login">Voltar para o login</button></div>
+    </div>
+
+    <div data-tela="nova" hidden>
+      <h1>Nova senha</h1>
+      <p class="sub">Digite a senha que você quer usar a partir de agora.</p>
+      <form id="f-nova">
+        <div class="fld"><label for="ns-senha">Nova senha (mínimo 8 caracteres)</label><input id="ns-senha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="msg" data-msg hidden></div>
+        <button class="btn-pri" type="submit">Salvar senha</button>
+      </form>
+    </div>
+
+    <div data-tela="pendente" hidden class="state-card">
+      <div class="big">⏳</div>
+      <h1>Acesso aguardando liberação</h1>
+      <p class="sub">Sua conta foi criada. Um administrador do CBB 5 precisa liberar seu acesso. Assim que isso acontecer, é só voltar aqui.</p>
+      <div class="auth-alt"><button class="linkbtn" data-acao="recarregar">Verificar de novo</button><button class="linkbtn" data-acao="sair">Sair</button></div>
+    </div>
+
+    <div data-tela="bloqueado" hidden class="state-card">
+      <div class="big">🔒</div>
+      <h1>Acesso bloqueado</h1>
+      <p class="sub">Seu acesso a este painel foi bloqueado. Se acha que é um engano, fale com um dos sócios.</p>
+      <div class="auth-alt"><button class="linkbtn" data-acao="sair">Sair</button></div>
+    </div>
+
+    <div data-tela="config" hidden class="state-card">
+      <div class="big">🛠️</div>
+      <h1>Painel em configuração</h1>
+      <p class="sub">O banco de dados do painel ainda não foi conectado.</p>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+<div class="topbar"><span>Olá, <b id="me-nome"></b></span><span class="papel-pill" id="me-papel"></span><button class="linkbtn" data-acao="sair">Sair</button></div>
+<div class="header">
+  <div class="header-eyebrow">Corrida Bar em Bar · 5ª Edição · PARC Autódromo</div>
+  <h1>Painel do Evento</h1>
+  <p>Percurso, custos, equipe, marketing e cronograma</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
