@@ -185,7 +185,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--fg);min-hei
 .cr-name span i{font-style:normal;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--c);border:1px dashed var(--c);border-radius:8px;padding:0 5px;margin-left:4px;}
 .cr-name em{display:none;font-style:normal;font-size:10.5px;color:var(--muted);line-height:1.35;}
 .cr-row:hover .cr-name em{display:block;}
-.cr-track{position:relative;height:100%;min-height:38px;background-image:linear-gradient(to right,var(--border) 1px,transparent 1px);background-size:calc(100% / 20.14) 100%;}
+.cr-track{position:relative;height:100%;min-height:38px;background-image:linear-gradient(to right,var(--border) 1px,transparent 1px);background-size:calc(100% / 21.14) 100%;}
 .cr-bar{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:var(--c);min-width:8px;}
 .cr-bar.sug{background:color-mix(in srgb,var(--c) 30%,transparent);border:1.5px dashed var(--c);}
 .cr-dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);background:var(--c);border-radius:2px;}
@@ -457,7 +457,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--fg);min-hei
     <div class="rt-top">
       <div>
         <div class="rt-eyebrow">Cronograma · dez/2026 → abr/2027</div>
-        <div class="rt-title">Linha do tempo até a corrida — 10 de abril de 2027</div>
+        <div class="rt-title">Linha do tempo até a corrida — 17 de abril de 2027</div>
       </div>
       <div class="rt-stats" id="cr-stats"></div>
     </div>
@@ -653,7 +653,7 @@ function toggleAll(open){document.querySelectorAll('.branch').forEach(b=>b.class
 function mkCard(name,role,type,cost,color){const el=document.createElement('div');el.className='org-card';el.style.setProperty('--role-color',color);el.innerHTML=`<div class="org-card-name">${name}</div><div class="org-card-role">${role}</div><div class="org-card-type">${type}</div>${cost?`<div class="org-card-cost">${cost}</div>`:''}`;return el;}
 function mkVline(){const l=document.createElement('div');l.className='tree-vline';return l;}
 function mkHline(){const w=document.createElement('div');w.className='tree-hline-wrap';const h=document.createElement('div');h.className='tree-hline';w.appendChild(h);return w;}
-const CR_START=new Date(2026,11,1),CR_END=new Date(2027,3,21),CR_RACE=new Date(2027,3,10);
+const CR_START=new Date(2026,11,1),CR_END=new Date(2027,3,28),CR_RACE=new Date(2027,3,17);
 const CR_LANES={
   marcos:{t:'Marcos do evento',c:'#E8B84B'},
   patro:{t:'Patrocínio',c:'#F59E42'},
@@ -671,7 +671,7 @@ function crWk(s){return ['dom','seg','ter','qua','qui','sex','sáb'][new Date(s+
 function buildCrono(){
   const today=new Date();today.setHours(12,0,0,0);
   const dias=Math.ceil((CR_RACE-today)/864e5);
-  document.getElementById('cr-stats').innerHTML=[[dias>0?dias:0,'dias até a corrida'],['10/fev','abertura das inscrições'],['10/abr','sábado · corrida']].map(s=>`<div class="rt-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+  document.getElementById('cr-stats').innerHTML=[[dias>0?dias:0,'dias até a corrida'],['17/fev','abertura das inscrições'],['17/abr','sábado · corrida']].map(s=>`<div class="rt-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
   document.getElementById('cr-dec').innerHTML=CR_DECISOES.map(x=>`<div class="cr-dec"><div class="cr-dec-k">${x.k}</div><div class="cr-dec-v">${x.v}</div><div class="cr-dec-d">${x.d}</div></div>`).join('');
   // meses
   let months='',mlines='';for(let m=new Date(CR_START);m<CR_END;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
