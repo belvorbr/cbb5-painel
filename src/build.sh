@@ -28,6 +28,7 @@ OUT=index.html
   sed -n '503,505p' $SRC
   sed -n '526,533p' $SRC
   echo "  legal:{t:'Assuntos legais',c:'#94A3B8'},"
+  echo "  comunidade:{t:'Comunidade VIP',c:'#25D366'},"
   sed -n '534p' $SRC
   sed -n '586,611p' $SRC | sed 's/Object\.keys(CR_LANES)\.forEach(k=>{const L=CR_LANES\[k\];/Object.keys(CR_LANES).filter(k=>CR_ITEMS.some(i=>i[0]===k)).forEach(k=>{const L=CR_LANES[k];/'
   cat src/app.js
